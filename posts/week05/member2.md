@@ -77,6 +77,79 @@ where a.id = b.id
 1. 조인 조건식이 등치 조건이 아닌 대량 데이터 조인
 2. 조인 조건식이 아예 없는 카테시안 곱 조인
 
+## Hash Join 
+Hash Join은 해시 테이블을 PGA에 만들어서 탐색하여 조인하는 Join이다.
+각 단계는 2단계로 나눠진다.
+1. Build 단계
+   - 작은 쪽 테이블을 읽어 Hash Table(Hash Map)을 생성 (PGA에 담음)
+2. Probe 단계
+   - 큰 쪽 테이블을 읽어 1번에서 만든 테이블을 탐색하면서 조인
+
+``` java
+// 코드로 예를들면 다음과 같다.
+// 첫 번째 자식 A를 읽어 해시 테이블을 먼저 완성 후 두 번째 자식 B를 읽으면서 해시 테이블을 탐색한다.
+HashTable hashTable = buildHashTable(tableA);
+
+for (Row b : tableB) {
+    for (Row a : hashTable.find(b.key)) {
+        output(a, b);
+    }
+}
+```
+
+**또한, Hash Join은 조인 키 값만 저장되는 것이 아니라, 조인에 성공한 나머지 정보(select 절에 있는 컬럼)들도 같이 저장한다.**
+
+### Hash Join의 실행계획 제어
+- Hash Join의 힌트는 use_hash(tableA tableB) or use_hash(tableB)를 사용하면 된다.
+- Build Inputs를 직접 지정하고 싶으면 swap_join_inputs(tableA) 힌트를 사용하면 된다.
+- tableA와 tableB 조인한 결과 집합을 Build Input으로 선택하고 싶다면 tableC를 Probe Input으로 선택하면 되는데,
+  그때 사용하는 힌트는 no_swap_join_inputs(tableC)다.
+
+
+### Hash Join의 실행계획
+세 개 이상일 때 build + probe의 결과 집합이 두 번째 조인의 build input이 된다.
+
+``` sql
+SELECT C.고객명,
+       O.주문ID,
+       D.상품ID,
+       D.수량
+FROM 고객 C
+JOIN 주문 O
+  ON C.고객ID = O.고객ID
+JOIN 주문상세 D
+  ON O.주문ID = D.주문ID
+WHERE C.고객등급 = 'VIP'
+  AND O.주문일자 >= DATE '2026-01-01';
+
+/* 위 SQL에 대해서 옵티마이저가 아래와 같은 실행계획을 선택했다고 가정 */
+SELECT STATEMENT
+  HASH JOIN                           ← ② 두 번째 조인
+    HASH JOIN                         ← ① 첫 번째 조인
+      TABLE ACCESS FULL 고객 C        ← Build 1
+      TABLE ACCESS FULL 주문 O        ← Probe 1
+    TABLE ACCESS FULL 주문상세 D       ← Probe 2
+```
+  
+### Hash Join이 빠른 이유
+1. Hash Join도 Sort Join과 똑같이 PGA를 사용하므로, Inner 쪽 테이블 레코드를 읽기 위한 래치 획득 과정이 없다.
+2. Sort Join에서 양쪽 집합을 미리 정렬하는 부하도 없다.
+3. 대형 데이터여도 디스크에 쓰는 작업은 일어날 확률은 적다. (대용량 Hash join에서 파티션 개념이 들어가는데 이건 추 후에 파티션 학습 후 다시 확인)
+
+### Join 선택 기준
+Hash Join은 하나의 쿼리를 위해 생성하고 조인이 끝나면 곧바로 소멸하는 자료 구조로 수행빈도가 매우 높은 쿼리에 사용하게 되면
+CPU와 메모리 사용률이 크게 증가한다. 또한, 해시 맵을 만드는 과정에 여러 가지 래치 경합도 발생한다.
+따라서, Hash Join은 아래 조건에 주로 사용한다.
+
+1. 수행 빈도가 낮은데 쿼리 수행 시간이 오래 걸리는 대량 데이터 조인일 때 -> 일반적으로 배치
+
+이외는 대부분 NL Join을 사용하는 것이 좋다. 왜냐하면 NL Join에 사용하는 인덱스는 영구적으로 유지하면서
+다양한 쿼리를 위해 공유 및 재사용하는 자료 구조이기 때문이다.
+
+
+
+
+
 
 
 
