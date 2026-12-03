@@ -329,11 +329,52 @@
       "title": "4장",
       "slug": "member2",
       "nickname": "chan0e",
-      "state": "review",
+      "state": "merged",
       "pr": 16,
       "url": "https://github.com/sqlp-study-2026/sqlp-archive/pull/16",
-      "merged_at": null,
-      "reviews": []
+      "merged_at": "2026-12-03T00:33:48+00:00",
+      "reviews": [
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": "> 오라클 버퍼 캐시는 해시 테이블 기반의 자료 구조이며 래치 매커니즘의 동작 과정은 추가적으로 공부하도록 한다. (현재는 검색해서 이런거구나 하는 수준)",
+          "body": "래치에 대한 부분은 오라클 성능 고도화 1권을 읽어보시면 좋습니다.",
+          "at": "2026-11-22T13:02:01+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": "2. 조인을 한 레코드씩 순차적으로 진행",
+          "body": "이 부분이 매우매우 중요합니다. 순서를 글로만 쓰는 게 아니라 그림으로 그려보면 좋습니다.",
+          "at": "2026-11-22T13:02:36+00:00"
+        },
+        {
+          "author": "chan0e",
+          "kind": "comment",
+          "decision": null,
+          "quote": null,
+          "body": "계획에 맞게 포스팅을 못했습니다. 죄송합니다.\r\n이번주 진도와 더불어서 같이 포스팅 하도록 하겠습니다.",
+          "at": "2026-11-22T23:56:59+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": "```",
+          "body": "해당 쿼리 기억 필요",
+          "at": "2026-12-03T00:33:08+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "review",
+          "decision": "APPROVED",
+          "quote": null,
+          "body": "",
+          "at": "2026-12-03T00:33:20+00:00"
+        }
+      ]
     },
     {
       "week": 5,
