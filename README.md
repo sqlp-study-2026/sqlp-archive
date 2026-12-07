@@ -41,5 +41,6 @@
 | `data/` | 진행률·문제 설명·작성자 닉네임·포스팅 목록과 리뷰(`posts.json`, 닉네임만) | 봇 (sqlp-judge의 rebuild) |
 | `overrides/partials/comments.html` | 포스팅 아래 주차별 토론 창 (giscus, 설정은 `mkdocs.yml`의 `extra.giscus`) | 개발 |
 | `scripts/lint_post.py`, `scripts/toc/chNN.json` | 포스팅 체크 코멘트와 챕터별 목차·키워드 (새 챕터 시작 전 `toc` 추가) | 개발 (멘토) |
+| `scripts/ai_review.py` | AI 리뷰 초안 → 멘토의 PENDING 리뷰 (멘토만 보임, 멘토가 고쳐서 Submit). Secret은 environment `ai-review` (멘토 Claude 구독 토큰 + PAT) | 개발 (멘토) |
 | `scripts/build_site.py` | `data/`·`posts/`로 사이트 원고 생성 (공개 금지 항목 검사) | 개발 |
 | `.github/workflows/` | 포스팅 검사, 진행률 갱신 요청, Pages 배포 | 개발 (멘토 승인) |
