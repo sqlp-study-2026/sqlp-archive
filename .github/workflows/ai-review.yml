@@ -1,7 +1,9 @@
 # 포스팅 AI 리뷰 초안 → 멘토의 PENDING 리뷰 (멘토만 보임, 멘토가 고쳐서 Submit).
 # pull_request_target은 base(main)에서 실행된다. 스크립트·목차도 base 것을 쓰고, PR 파일은 API로 텍스트만 읽는다.
-# Claude에는 도구가 없고 출력은 JSON 스키마로 제한되며, 결과는 멘토 검토 전까지 공개되지 않는다.
-# Secret은 environment `ai-review`에만 둔다: ANTHROPIC_API_KEY, MENTOR_TOKEN(멘토 fine-grained PAT, 이 저장소 Pull requests RW).
+# Claude Code는 도구·MCP·설정 없이 실행되고 출력은 JSON 스키마로 제한되며, 결과는 멘토 검토 전까지 공개되지 않는다.
+# Secret은 environment `ai-review`에만 둔다:
+#   CLAUDE_CODE_OAUTH_TOKEN  멘토의 Claude 구독 토큰 (`claude setup-token`으로 발급, API 키 불필요)
+#   MENTOR_TOKEN             멘토 fine-grained PAT (이 저장소만, Pull requests: Read and write)
 name: ai-review
 
 on:
@@ -45,12 +47,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Anthropic SDK
-        run: pip install "anthropic==2.17.0"
+      - name: Install Claude Code
+        run: npm install -g "@anthropic-ai/claude-code@2.1.337"
 
       - name: Draft review
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           MENTOR_TOKEN: ${{ secrets.MENTOR_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}

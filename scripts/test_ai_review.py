@@ -50,3 +50,22 @@ def test_payload_is_pending_review():
 def test_schema_kinds_match():
     kinds = ai_review.SCHEMA["properties"]["comments"]["items"]["properties"]["kind"]["enum"]
     assert tuple(kinds) == ai_review.KINDS
+
+
+def test_cli_runs_without_tools_or_settings():
+    cmd = ai_review.claude_command()
+    assert cmd[:2] == ["claude", "-p"]
+    assert cmd[cmd.index("--tools") + 1] == ""
+    assert cmd[cmd.index("--setting-sources") + 1] == ""
+    assert "--strict-mcp-config" in cmd and "--json-schema" in cmd
+
+
+def test_parse_cli_result_success_and_failure():
+    import json
+    import pytest
+    ok = {"type": "result", "subtype": "success", "is_error": False,
+          "structured_output": {"summary": "s", "comments": []}}
+    assert ai_review.parse_cli_result(json.dumps(ok)) == {"summary": "s", "comments": []}
+    for bad in ({**ok, "is_error": True}, {**ok, "subtype": "error_max_turns"}, {**ok, "structured_output": None}):
+        with pytest.raises(RuntimeError):
+            ai_review.parse_cli_result(json.dumps(bad))

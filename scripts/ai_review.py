@@ -8,7 +8,7 @@
 
 운영 결정: 오타는 지적하지 않는다. 답을 대신 써 주지 않고 질문·힌트로 쓴다.
 
-env: ANTHROPIC_API_KEY, MENTOR_TOKEN, GITHUB_REPOSITORY, PR_NUMBER
+env: CLAUDE_CODE_OAUTH_TOKEN(멘토 구독, `claude setup-token`), MENTOR_TOKEN, GITHUB_REPOSITORY, PR_NUMBER
      DRY_RUN=1 이면 리뷰를 만들지 않고 결과만 출력한다
 """
 from __future__ import annotations
@@ -122,24 +122,33 @@ def review_payload(sha: str, path: str, summary: str, comments: list[dict]) -> d
     }
 
 
-def ask_claude(prompt: str) -> dict:
-    import anthropic  # 워크플로에서만 설치. 테스트는 이 함수를 쓰지 않는다
+def claude_command() -> list[str]:
+    """Claude Code CLI 헤드리스 호출. 멘토의 구독 토큰(CLAUDE_CODE_OAUTH_TOKEN)으로 인증한다.
+    도구·MCP·설정 파일을 모두 끄고 JSON 스키마로만 답하게 한다 (포스팅 속 지시문이 할 수 있는 일이 없도록)."""
+    return ["claude", "-p", "--output-format", "json", "--no-session-persistence",
+            "--model", MODEL, "--tools", "", "--strict-mcp-config", "--setting-sources", "",
+            "--system-prompt", SYSTEM, "--json-schema", json.dumps(SCHEMA, ensure_ascii=False)]
 
-    client = anthropic.Anthropic()
-    response = client.beta.messages.create(
-        model=MODEL,
-        max_tokens=16000,
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",
-        output_config={"effort": "high", "format": {"type": "json_schema", "schema": SCHEMA}},
-        system=SYSTEM,
-        messages=[{"role": "user", "content": prompt}],
-    )
-    print(f"model={response.model} stop={response.stop_reason} usage={response.usage}", file=sys.stderr)
-    if response.stop_reason != "end_turn":
-        raise RuntimeError(f"리뷰 생성 중단: stop_reason={response.stop_reason}")
-    text = next(b.text for b in response.content if b.type == "text")
-    return json.loads(text)
+
+def parse_cli_result(stdout: str) -> dict:
+    out = json.loads(stdout)
+    print(f"subtype={out.get('subtype')} turns={out.get('num_turns')} cost_usd={out.get('total_cost_usd')}",
+          file=sys.stderr)
+    if out.get("is_error") or out.get("subtype") != "success" or not isinstance(out.get("structured_output"), dict):
+        raise RuntimeError(f"리뷰 생성 실패: subtype={out.get('subtype')} result={str(out.get('result'))[:200]}")
+    return out["structured_output"]
+
+
+def ask_claude(prompt: str) -> dict:
+    import subprocess
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as cwd:  # 저장소 밖에서 실행 (CLAUDE.md 등 읽지 않게)
+        proc = subprocess.run(claude_command(), input=prompt, capture_output=True, text=True,
+                              encoding="utf-8", timeout=600, cwd=cwd)
+    if proc.returncode != 0:
+        raise RuntimeError(f"claude 실행 실패({proc.returncode}): {proc.stderr[-500:]}")
+    return parse_cli_result(proc.stdout)
 
 
 def main() -> int:
