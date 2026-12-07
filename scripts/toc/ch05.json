@@ -1,0 +1,22 @@
+{
+  "chapter": 5,
+  "title": "소트 튜닝",
+  "items": [
+    {"id": "5.1.1", "title": "소트 수행 과정", "keywords": ["sort area", "메모리 소트", "디스크 소트", "in-memory sort", "to-disk sort", "sort run"]},
+    {"id": "5.1.2", "title": "소트 오퍼레이션", "keywords": ["sort aggregate", "sort order by", "sort group by", "sort unique"]},
+    {"id": "5.2.1", "title": "Union vs. Union All", "keywords": ["union all"]},
+    {"id": "5.2.2", "title": "Exists 활용", "keywords": ["exists"]},
+    {"id": "5.2.3", "title": "조인 방식 변경", "keywords": ["조인 방식 변경", "조인 방식을 변경"]},
+    {"id": "5.3.1", "title": "Sort Order By 생략", "keywords": ["sort order by 생략", "소트 연산 생략", "소트 연산을 생략", "소트연산이 생략"]},
+    {"id": "5.3.2", "title": "Top N 쿼리", "keywords": ["top n", "top-n", "stopkey"]},
+    {"id": "5.3.2", "title": "페이징 처리", "keywords": ["페이징"]},
+    {"id": "5.3.2", "title": "페이징 처리 Anti 패턴", "keywords": ["anti", "안티"]},
+    {"id": "5.3.3", "title": "최소값/최대값 구하기", "keywords": ["최소값", "최솟값", "최대값", "최댓값", "first row"]},
+    {"id": "5.3.4", "title": "이력 조회", "keywords": ["이력 조회", "이력조회"]},
+    {"id": "5.3.5", "title": "Sort Group By 생략", "keywords": ["group by 생략", "group by nosort"]},
+    {"id": "5.4.1", "title": "소트 데이터 줄이기", "keywords": ["소트 데이터 줄이기", "sort 데이터 줄이기"]},
+    {"id": "5.4.2", "title": "Top N 쿼리의 소트 부하 경감 원리", "keywords": ["top n 소트", "top-n 소트", "sort order by stopkey"]},
+    {"id": "5.4.3", "title": "Top N 쿼리가 아닐 때 발생하는 소트 부하", "keywords": ["top n 쿼리가 아닐", "top-n 쿼리가 아닐"]},
+    {"id": "5.4.4", "title": "분석함수에서의 Top N 소트", "keywords": ["row_number", "rank("]}
+  ]
+}
