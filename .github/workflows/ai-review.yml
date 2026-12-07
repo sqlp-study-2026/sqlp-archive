@@ -1,0 +1,57 @@
+# 포스팅 AI 리뷰 초안 → 멘토의 PENDING 리뷰 (멘토만 보임, 멘토가 고쳐서 Submit).
+# pull_request_target은 base(main)에서 실행된다. 스크립트·목차도 base 것을 쓰고, PR 파일은 API로 텍스트만 읽는다.
+# Claude에는 도구가 없고 출력은 JSON 스키마로 제한되며, 결과는 멘토 검토 전까지 공개되지 않는다.
+# Secret은 environment `ai-review`에만 둔다: ANTHROPIC_API_KEY, MENTOR_TOKEN(멘토 fine-grained PAT, 이 저장소 Pull requests RW).
+name: ai-review
+
+on:
+  pull_request_target:
+    types: [ready_for_review]
+    branches: [main]
+    paths:
+      - "posts/**"
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "PR 번호 (초안을 다시 만들려면 기존 PENDING 리뷰를 먼저 지우세요)"
+        required: true
+      dry_run:
+        description: "리뷰를 만들지 않고 결과만 로그로 보기"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number || inputs.pr }}
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ai-review
+    steps:
+      - name: Checkout trusted scripts (base)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+
+      - name: Install Anthropic SDK
+        run: pip install "anthropic==2.17.0"
+
+      - name: Draft review
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MENTOR_TOKEN: ${{ secrets.MENTOR_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: python -I scripts/ai_review.py
