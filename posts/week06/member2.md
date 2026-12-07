@@ -124,7 +124,32 @@ where rownum <= 10
 바로 멈추게 된다. 오퍼레이션으로는 COUNT(STOPKEY)을 확인할 수 있으며, 이것은 Top N Stopkey 알고리즘으로 칭한다.
 
 ### 페이징 처리
-TODO.
+3-Tier 환경에서 부분범위 처리를 하기위해 페이징 처리를 한다.
+> '부분 범위 처리 가능하도록 SQL 작성한다.' 라는 말은
+> 인덱스 사용 가능하도록 조건절을 구사하고, 조인은 NL 조인, Order By 절이 있어도 소트 연산을 생략할 수 있도록 인덱스를
+> 구성해주는 것을 의미
+
+```sql
+-- 페이징 사용 표준 패턴
+select *
+from (
+ select rownum no, a.*
+ from(
+
+   /* SQL BODY*/
+   ) a
+ where rownum <= (:page * 10)
+)
+where no >= ((:page - 1) * 10 + 1
+```
+
+위의 페이징 처리를 하게 되면 나타는 오퍼레이션은 COUNT (STOPKEY)로 NO SORT + STOPKEY를 의미한다.
+만약, COUNT만 나타난다면 NO SORT + NO STOP을 의미하며 Stopkey가 작동하지 않아서 전체 범위를 처리하게 된다.
+
+// 이후 최대값/최솟값, 선분 이력 조회는 추 후에 공부하도록 하며 해당 시험에 중요한 내용이면 시험 전에 다시 공부할 수 있도록 하겠다.
+
+
+
 
 
 
