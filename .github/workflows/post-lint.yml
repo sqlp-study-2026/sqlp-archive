@@ -1,0 +1,44 @@
+# 포스팅 내용 점검 → PR에 안내 코멘트 1개 (경고형, 머지를 막지 않음).
+# pull_request_target은 base(main)에서 실행된다. 점검 스크립트·목차도 base 것을 쓰므로 PR에서 고쳐 우회할 수 없다.
+# PR 쪽 포스팅은 API로 텍스트만 읽고 checkout·실행하지 않는다. 이벤트 값은 `run:`에 보간하지 않고 env로만 넘긴다.
+name: post-lint
+
+on:
+  pull_request_target:
+    types: [opened, reopened, ready_for_review, synchronize]
+    branches: [main]
+    paths:
+      - "posts/**"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: post-lint-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    # Draft(봇이 만든 빈 초안, 작성 중)는 건너뛴다. Ready for review 이후부터 코멘트한다.
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout trusted linter (base)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+
+      - name: Lint post and upsert comment
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python -I scripts/lint_post.py --pr

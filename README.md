@@ -20,6 +20,7 @@
    - 맨 위 `---` 사이(주차·챕터·닉네임)는 고치지 않는다
    - 내 파일(`posts/weekNN/<내 path>.md`) 말고 다른 파일은 고칠 수 없다 (PR 체크가 실패한다)
 3. 다 쓰면 **Ready for review** → 멘토 리뷰·승인 → 머지되면 사이트에 게시
+   - Ready for review 하면 **📋 포스팅 체크** 코멘트가 달린다 (빠진 목차 항목, 빈 제목, TODO, 모름 표시). 참고용이라 머지를 막지 않고, 커밋할 때마다 갱신된다
 
 ## 스터디원: 주차별 의견 나누기
 
@@ -39,5 +40,6 @@
 | `posts/weekNN/<path>.md` | 포스팅 | 스터디원 (PR, 멘토 승인) |
 | `data/` | 진행률·문제 설명·작성자 닉네임·포스팅 목록과 리뷰(`posts.json`, 닉네임만) | 봇 (sqlp-judge의 rebuild) |
 | `overrides/partials/comments.html` | 포스팅 아래 주차별 토론 창 (giscus, 설정은 `mkdocs.yml`의 `extra.giscus`) | 개발 |
+| `scripts/lint_post.py`, `scripts/toc/chNN.json` | 포스팅 체크 코멘트와 챕터별 목차·키워드 (새 챕터 시작 전 `toc` 추가) | 개발 (멘토) |
 | `scripts/build_site.py` | `data/`·`posts/`로 사이트 원고 생성 (공개 금지 항목 검사) | 개발 |
 | `.github/workflows/` | 포스팅 검사, 진행률 갱신 요청, Pages 배포 | 개발 (멘토 승인) |
