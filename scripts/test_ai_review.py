@@ -69,3 +69,24 @@ def test_parse_cli_result_success_and_failure():
     for bad in ({**ok, "is_error": True}, {**ok, "subtype": "error_max_turns"}, {**ok, "structured_output": None}):
         with pytest.raises(RuntimeError):
             ai_review.parse_cli_result(json.dumps(bad))
+
+
+def test_reason_goes_into_folded_mentor_block():
+    c = {"line": 8, "kind": "why", "body": "왜일까요?", "reason": "L8 '잘 모름' 때문. 정답은 해시 테이블.",
+         "confidence": "high"}
+    body = ai_review.comment_body(c)
+    assert body.startswith("왜일까요?")
+    assert "<details><summary>🔒 멘토용 근거" in body and "Submit 전에" in body
+    assert "정답은 해시 테이블." in body and "확신도: 높음" in body
+    assert body.endswith(ai_review.MARKER)
+
+
+def test_schema_requires_reason_and_confidence():
+    item = ai_review.SCHEMA["properties"]["comments"]["items"]
+    assert {"reason", "confidence"} <= set(item["required"])
+
+
+def test_log_summary_has_no_draft_text():
+    c = {"line": 8, "kind": "why", "body": "비밀 초안", "reason": "비밀 근거", "confidence": "low"}
+    s = ai_review.log_summary([c])
+    assert s == "L8:why:low" and "비밀" not in s
