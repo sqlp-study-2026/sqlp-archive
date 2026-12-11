@@ -583,6 +583,39 @@
           "at": "2026-12-07T08:06:17+00:00"
         }
       ]
+    },
+    {
+      "week": 7,
+      "title": "6장",
+      "slug": "member1",
+      "nickname": "seonggg",
+      "state": "draft",
+      "pr": 25,
+      "url": "https://github.com/sqlp-study-2026/sqlp-archive/pull/25",
+      "merged_at": null,
+      "reviews": []
+    },
+    {
+      "week": 7,
+      "title": "6장",
+      "slug": "member2",
+      "nickname": "chan0e",
+      "state": "draft",
+      "pr": 26,
+      "url": "https://github.com/sqlp-study-2026/sqlp-archive/pull/26",
+      "merged_at": null,
+      "reviews": []
+    },
+    {
+      "week": 7,
+      "title": "6장",
+      "slug": "member3",
+      "nickname": "hseol",
+      "state": "draft",
+      "pr": 27,
+      "url": "https://github.com/sqlp-study-2026/sqlp-archive/pull/27",
+      "merged_at": null,
+      "reviews": []
     }
   ]
 }
