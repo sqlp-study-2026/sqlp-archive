@@ -132,3 +132,10 @@ DB Call 들이 많으면 성능에 영향을 준다.
 그 중 User Call이 네트워크를 경유하기 때문에 네트워크 왕복 비용 + DBMS 내부 작업 처리 비용도 같이 들어가기 때문에
 Array Processing과 Fetch Size 조정을 통해 네트워크 왕복 횟수를 줄일 수 있다.
 
+
+TODO ..
+## 인덱스 및 제약 해제를 통한 대량 DML 튜닝
+
+## 수정가능 조인 뷰와 Merge문
+
+## Direct Path I/O 활용
