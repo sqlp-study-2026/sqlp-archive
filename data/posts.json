@@ -401,33 +401,188 @@
       "title": "5장",
       "slug": "member1",
       "nickname": "seonggg",
-      "state": "review",
+      "state": "merged",
       "pr": 19,
       "url": "https://github.com/sqlp-study-2026/sqlp-archive/pull/19",
-      "merged_at": null,
-      "reviews": []
+      "merged_at": "2026-12-11T00:22:13+00:00",
+      "reviews": [
+        {
+          "author": "멘토",
+          "kind": "comment",
+          "decision": null,
+          "quote": null,
+          "body": "<!-- lint-post -->\n### 📋 포스팅 체크 (참고용, 머지를 막지 않아요)\n\n- 📚 5장 목차에서 아직 안 보이는 항목: 5.3.2 페이징 처리 Anti 패턴, 5.4.3 Top N 쿼리가 아닐 때 발생하는 소트 부하\n- ✏️ 제목만 있고 내용이 없는 곳: L112 `#### Sort 데이터 줄이기`\n- 🔤 `#` 뒤에 공백이 없어 사이트에서 제목으로 안 보여요: L235 `##3-2. 테이블 액세스 최소화`\n- 💡 실행계획이 없어요. 실습 문제에서 `DBMS_XPLAN` 결과를 붙이면 이해한 내용을 확인하기 좋아요 (선택)\n\n<sub>목차 항목은 키워드로만 찾기 때문에 다른 표현으로 썼다면 이미 정리한 것일 수 있어요. 커밋하면 이 코멘트가 다시 갱신돼요.</sub>",
+          "at": "2026-12-07T06:35:55+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": "Hash Join 사용할 때, NL/소트머지 조인 사용하도록 변경하면 소트 연산 생략 가능",
+          "body": "해시 조인일 때는 왜 Order By에 소트가 따로 필요할까요? NL 조인으로 바꿔도 아무 때나 소트가 생략되는 건 아닙니다. 어떤 조건(인덱스 구성, 정렬 컬럼이 어느 테이블에 있는지)이 맞아야 하는지 5.2.3절 예제로 확인해 보세요.\n<!-- ai-review -->",
+          "at": "2026-12-07T07:54:15+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": "인덱스 역순으로 읽도록 하여 rowonum 조건절 사용하여 Top N처럼 사용",
+          "body": "INDEX_DESC 힌트와 rownum만으로 최종 이력을 구하는 방식에는 어떤 위험이 있을까요? 인덱스 구성이 바뀌거나 힌트가 무시되면 결과가 어떻게 될지 생각해 보세요(5.3.4).\n<!-- ai-review -->",
+          "at": "2026-12-07T07:54:15+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": "윈도우 함수 중 rank 나 row_number 함수는 max 함수보다 소트 부하가 적음(Top N 소트 알고리즘 작동하기 때문)",
+          "body": "max 버전과 rank/row_number 버전의 실행계획에서 Window Sort 오퍼레이션 이름이 어떻게 다르게 나오는지 직접 확인해 보세요. max는 왜 Top N 소트를 쓸 수 없는지도 함께 생각해 보면 좋습니다(5.4.4).\n<!-- ai-review -->",
+          "at": "2026-12-07T07:54:15+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": "- 인덱스를 이용하더라도 데이터 정렬 순서가 매번 다를 수 있음.",
+          "body": "배치 I/O 때문에 정렬 순서가 달라질 수 있다면, 5.3.1의 인덱스로 Sort Order By를 생략하는 쿼리와는 어떻게 맞물릴지 생각해 보세요. 이때 옵티마이저가 어떻게 처리하는지 3.1절에서 확인해 보시면 좋습니다.\n\n<!-- ai-review -->",
+          "at": "2026-12-07T07:54:15+00:00"
+        }
+      ]
     },
     {
       "week": 6,
       "title": "5장",
       "slug": "member2",
       "nickname": "chan0e",
-      "state": "review",
+      "state": "merged",
       "pr": 20,
       "url": "https://github.com/sqlp-study-2026/sqlp-archive/pull/20",
-      "merged_at": null,
-      "reviews": []
+      "merged_at": "2026-12-11T00:22:00+00:00",
+      "reviews": [
+        {
+          "author": "chan0e",
+          "kind": "comment",
+          "decision": null,
+          "quote": null,
+          "body": "금주도 계획된 진도만큼 나가질 못했습니다.. 죄송합니다.\r\n현재 진도와 공과사를 함께 고려한 일정을 보면 좀 러프하게 올해 안에 다 정리하는 걸로 목표를 잡아야할거 같습니다.\r\n(이건 제 개인적인 목표로 참고만 해주시면 감사하겠습니다.)\r\n\r\n금주에 포스팅을 못한 진도는 계속해서 정리해서 진도는 맞출려고 하겠습니다.",
+          "at": "2026-12-06T11:18:00+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "review",
+          "decision": "COMMENTED",
+          "quote": null,
+          "body": "5.4장 차주에 추가로 정리하시면 됩니다",
+          "at": "2026-12-07T04:04:08+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "comment",
+          "decision": null,
+          "quote": null,
+          "body": "<!-- lint-post -->\n### 📋 포스팅 체크 (참고용, 머지를 막지 않아요)\n\n- 📚 5장 목차에서 아직 안 보이는 항목: 5.3.2 페이징 처리 Anti 패턴, 5.3.3 최소값/최대값 구하기, 5.3.4 이력 조회, 5.3.5 Sort Group By 생략, 5.4.1 소트 데이터 줄이기, 5.4.2 Top N 쿼리의 소트 부하 경감 원리, 5.4.3 Top N 쿼리가 아닐 때 발생하는 소트 부하, 5.4.4 분석함수에서의 Top N 소트\n- 🚧 작성 중 표시가 남아 있어요: L127 `TODO.`\n- 💡 실행계획이 없어요. 실습 문제에서 `DBMS_XPLAN` 결과를 붙이면 이해한 내용을 확인하기 좋아요 (선택)\n\n<sub>목차 항목은 키워드로만 찾기 때문에 다른 표현으로 썼다면 이미 정리한 것일 수 있어요. 커밋하면 이 코멘트가 다시 갱신돼요.</sub>",
+          "at": "2026-12-07T06:35:58+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": "Union All로 사용할 때 주의 할 점은 두 집합이 상호배타적이여야 한다.",
+          "body": "두 집합이 상호배타적이지 않은데도 Union All로 바꾸고 싶다면 어떻게 해야 할까요? 5.2.1 뒷부분 예제(조건 추가, LNNVL)를 확인해 보세요.\r\n<!-- ai-review -->",
+          "at": "2026-12-07T07:58:20+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": "인덱스를 이용하기 위해 NL 조인 하도록 힌트를 지정해주어 조인 방식을 변경할 수 있다. 자세한건 밑에 내용에서 정리하도록 하겠다.",
+          "body": "NL 조인으로 바꿨을 때 소트가 생략되려면, Order By 컬럼으로 만든 인덱스가 드라이빙 테이블과 이너 테이블 중 어느 쪽에 있어야 할까요? 4장 NL 조인 처리 순서와 함께 생각해 보세요.\r\n\r\n<!-- ai-review -->",
+          "at": "2026-12-07T07:58:20+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": "where rownum <= 10",
+          "body": "rownum 조건을 인라인 뷰 밖에 두는 이유는 무엇일까요? 같은 쿼리 블록 안에서 order by와 rownum을 함께 쓰면 결과가 어떻게 달라지는지 생각해 보세요.\n\n<!-- ai-review -->",
+          "at": "2026-12-07T07:58:20+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": "그룹으로 묶인 컬럼의 데이터가 많지 않다면 집계할 대상 레코드가 아무리 많아도 Temp Tablespace를 쓰지 않는다.",
+          "body": "집계 대상 레코드가 아무리 많아도 그룹 수가 적으면 Temp를 쓰지 않는 이유는 무엇일까요? Sort Area에 실제로 무엇이 저장되는지 생각해 보세요.\n<!-- ai-review -->",
+          "at": "2026-12-07T07:58:20+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": "실제로는 데이터를 정렬하지 않고, Sort Area만 사용한다는 의미로 전체 로우를 대상으로 집계를 수행할 때 나타난다.",
+          "body": "정렬하지 않는데 MAX, MIN은 어떻게 구할까요? 레코드를 하나씩 읽으면서 Sort Area에 무엇을 유지하는지 떠올려 보시면 됩니다.\n\n<!-- ai-review -->",
+          "at": "2026-12-07T07:58:20+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": "메인 쿼리와 조인하기 전에 중복 레코드를 제거하기 위해 Sort Unique 오퍼레이션이 나타난다.",
+          "body": "'메인 쿼리와 조인하기 전에 중복을 제거'하는 상황은 어떤 쿼리 변환이 일어났을 때인가요? \n<!-- ai-review -->",
+          "at": "2026-12-07T07:58:20+00:00"
+        },
+        {
+          "author": "chan0e",
+          "kind": "inline",
+          "decision": null,
+          "quote": "메인 쿼리와 조인하기 전에 중복 레코드를 제거하기 위해 Sort Unique 오퍼레이션이 나타난다.",
+          "body": "Unnesting 되었을 때 입니다.",
+          "at": "2026-12-07T12:26:56+00:00"
+        },
+        {
+          "author": "chan0e",
+          "kind": "inline",
+          "decision": null,
+          "quote": "인덱스를 이용하기 위해 NL 조인 하도록 힌트를 지정해주어 조인 방식을 변경할 수 있다. 자세한건 밑에 내용에서 정리하도록 하겠다.",
+          "body": "드라이빙 테이블에 있어야합니다.\r\n\r\nNL Join은 Outer table을 먼저 읽고, 그 결과를 기준으로 Inner Table을 반복 탐색하기 때문에 Outer Table에 대해서 인덱스를 활용하여 Inner Table을 읽게 되면 조인 결과의 정렬 순서를 유지하여 소트를 생략할 수 있습니다.",
+          "at": "2026-12-07T12:37:58+00:00"
+        }
+      ]
     },
     {
       "week": 6,
       "title": "5장",
       "slug": "member3",
       "nickname": "hseol",
-      "state": "review",
+      "state": "merged",
       "pr": 21,
       "url": "https://github.com/sqlp-study-2026/sqlp-archive/pull/21",
-      "merged_at": null,
-      "reviews": []
+      "merged_at": "2026-12-11T00:21:47+00:00",
+      "reviews": [
+        {
+          "author": "멘토",
+          "kind": "comment",
+          "decision": null,
+          "quote": null,
+          "body": "5.4장도 정리해주세요~~",
+          "at": "2026-12-07T00:15:46+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "comment",
+          "decision": null,
+          "quote": null,
+          "body": "<!-- lint-post -->\n### 📋 포스팅 체크 (참고용, 머지를 막지 않아요)\n\n- 📚 5장 목차에서 아직 안 보이는 항목: 5.2.3 조인 방식 변경, 5.3.4 이력 조회, 5.3.5 Sort Group By 생략, 5.4.1 소트 데이터 줄이기, 5.4.2 Top N 쿼리의 소트 부하 경감 원리, 5.4.3 Top N 쿼리가 아닐 때 발생하는 소트 부하, 5.4.4 분석함수에서의 Top N 소트\n- 🙋 모르는 곳으로 표시한 부분: L42 `- **HASH GROUP BY(잘 모름)**` → 멘토 리뷰에서 같이 볼게요\n- 💡 실행계획이 없어요. 실습 문제에서 `DBMS_XPLAN` 결과를 붙이면 이해한 내용을 확인하기 좋아요 (선택)\n\n<sub>목차 항목은 키워드로만 찾기 때문에 다른 표현으로 썼다면 이미 정리한 것일 수 있어요. 커밋하면 이 코멘트가 다시 갱신돼요.</sub>",
+          "at": "2026-12-07T06:36:01+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": "이처럼 **조건을 만족하는 첫 번째 레코드를 찾으면 즉시 탐색을 종료하는 방식**을 First Row Stopkey 알고리즘이라고 한다.",
+          "body": "First Row Stopkey가 항상 작동하는 건 아닙니다. 조건절 컬럼과 MIN/MAX 인자 컬럼이 인덱스에 어떻게 구성돼 있어야 작동하는지 생각해 보세요. (5.3.3)\n\n<!-- ai-review -->",
+          "at": "2026-12-07T08:06:17+00:00"
+        }
+      ]
     }
   ]
 }
