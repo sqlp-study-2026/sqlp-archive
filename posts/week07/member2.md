@@ -132,10 +132,91 @@ DB Call 들이 많으면 성능에 영향을 준다.
 그 중 User Call이 네트워크를 경유하기 때문에 네트워크 왕복 비용 + DBMS 내부 작업 처리 비용도 같이 들어가기 때문에
 Array Processing과 Fetch Size 조정을 통해 네트워크 왕복 횟수를 줄일 수 있다.
 
-
-TODO ..
 ## 인덱스 및 제약 해제를 통한 대량 DML 튜닝
+인덱스와 무결성 제약 조건은 DML 성능에 큰 영향을 준다.
+인덱스는 DML 수행 시 테이블 데이터와 함께 인덱스 테이블에도 같은 데이터, Redo, Undo 등 추가비용을 유발하고,
+무결성 제약조건은 DML 수행 시 pk/uk 중복 여부, fk 참조 관계 및 데이터 유효성을 검사해야하므로 ㅜ가적인 처리 비용이 발생한다.
+
+동시 트랜잭션 없이 대량 데이터를 적재하는 배치 프로그램에서는 이들 기능을 해제하여 성능 개선 효과를 얻을 수 있다.
+
 
 ## 수정가능 조인 뷰와 Merge문
+여기서는 Merge문만 알아보기로 하자.
+
+merge문은 Source 테이블 기준으로 Target 테이블과 Left Outer 방식으로 조인해서 조인에 성공하면
+update, 실패하면 insert 한다. upsert(insert + update)라고도 한다.
+
+```sql
+MERGE INTO 타겟테이블 T
+USING 소스테이블 S
+   ON (T.KEY = S.KEY)
+
+WHEN MATCHED THEN
+    UPDATE SET
+        T.COL1 = S.COL1,
+        T.COL2 = S.COL2
+
+WHEN NOT MATCHED THEN
+    INSERT (KEY, COL1, COL2)
+    VALUES (S.KEY, S.COL1, S.COL2);
+```
+merge문은 활용하면 SQL문은 한 번만 수행한다.
+
+실행계획은 다음과 같이 나타난다.
+
+```sql
+MERGE STATEMENT
+  MERGE 타겟테이블
+    VIEW
+      HASH JOIN OUTER
+        TABLE ACCESS FULL 소스테이블
+        TABLE ACCESS FULL 타겟테이블
+```
 
 ## Direct Path I/O 활용
+버퍼캐시를 경유하지 않고, 곧바로 데이터 블록을 읽고 쓸 수 있는 기능을 Direct Path I/O라고 한다.
+그 기능이 작동하는 경우는 아래와 같다.
+
+1. 병렬 쿼리로 Full Scan을 수행할 때
+2. 병렬 DML을 수행할 때
+3. Direct Path Insert를 수행할 때
+4. Temp 세그먼트 블록들을 읽고 쓸 때
+5. direct 옵션을 지정하고 export를 수행할 때
+6. nocache 옵션을 지정한 LOB 컬럼을 읽을 때
+
+이 중에서 1-3번이 중요하면서 활용도가 높다.
+
+### Direct Path Insert
+일반적인 Insert가 느린 이유는 다음과 같다.
+
+*HWM : 테이블이 데이터를 저장하면서 어디까지 공간을 사용했는지 나타내는 기준점 
+- DELETE로 데이터를 제거하더라도 HWM은 낮아지지 않으므로, 데이터가 적거나 없어도 불필요한 블록 스캔이 발생할 수 있음.
+- TRUNCATE 또는 테이블 재구성 등의 작업으로 HWM을 낮출 수 있음
+  
+1. HWM 아래쪽에 있는 블록 중 데이터를 입력할 수 있는 블록을 Freelist에서 찾는다. (데이터 입력이 가능한 블록을 목록으로 관리하는 list)
+2. Freelist에서 할당받은 블록을 버퍼캐시에서 찾음
+3. 버퍼캐시에 없으면 데이터파일에서 읽어 버퍼캐시에 적재
+4. insert 내용을 undo 세그먼트에 기록
+5. insert 내용을 redo 로그에 기록
+
+Direct Path Insert를 사용하면 빠른 이유는 다음과 같다.
+
+1. Freelist를 참조하지 않고 HWM 바깥 영역에 데이터를 순차적으로 입력
+2. 블록을 버퍼캐시에서 탐색하지 않음
+3. 버퍼캐시에 적재하지 않고, 데이터 파일에 직접 기록
+4. Undo 로깅을 안함
+5. Redo 로깅을 안하게 할 수 있음 (alter table TABLE_A NOLOGGING; 로 모드 전환한 상태에서 Direct Path Insert 하면 된다.)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
