@@ -589,22 +589,120 @@
       "title": "6장",
       "slug": "member1",
       "nickname": "seonggg",
-      "state": "review",
+      "state": "merged",
       "pr": 25,
       "url": "https://github.com/sqlp-study-2026/sqlp-archive/pull/25",
-      "merged_at": null,
-      "reviews": []
+      "merged_at": "2026-12-17T02:06:56+00:00",
+      "reviews": [
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": ": DML문 실행하여 Dirty 블록 기록 전 관련 Redo를 먼저 로그버퍼(디스크)에 기록",
+          "body": "로그버퍼가 디스크에 있는지, 메모리(SGA)에 있는지 다시 확인해 보시면 좋겠습니다. 그리고 Write Ahead Logging에서 '먼저' 기록돼야 하는 곳이 로그버퍼인지 로그파일인지, 무엇보다 먼저인지도 6.1.1 그림을 보며 순서를 다시 그려보세요.\n\n<!-- ai-review -->",
+          "at": "2026-12-14T04:22:18+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": "트랜잭션에 의한 변경 사항을 우선 Append 방식으로 빠르게 로그 파일에 기록하여, 변경된 메모리 버퍼블록과 데이터파일 블록 간 동기화는 나중에 배치 방식으로 일괄 수행",
+          "body": "같은 변경 내용을 디스크에 쓰는 것인데, Redo 로그를 쓰는 쪽이 데이터파일 블록을 쓰는 쪽보다 빠른 이유는 무엇일까요? 'Append 방식'이라는 단어에 힌트가 있습니다.\n\n<!-- ai-review -->",
+          "at": "2026-12-14T04:22:19+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": "- 비 키 보존 테이블도 상대방 테이블의 조인 컬럼에 PK, UNIQUE 제약조건을 설정하거나 Unique 인덱스를 생성하여 키 보존이 보장되면 수정 가능",
+          "body": "EMP-DEPT 예시에서 EMP가 키 보존 테이블이 되려면 어느 테이블의 어떤 컬럼에 Unique 제약이 있어야 할까요? 그 조건이 없을 때 EMP를 UPDATE하면 어떻게 되는지도 6.1.5에서 확인해 보세요.\n\n<!-- ai-review -->",
+          "at": "2026-12-14T04:22:19+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": "MERGE문을 사용하면 PK나 UNIQUE 인덱스에 의한 키 보존 제약 없이도 UPDATE를 수행 가능",
+          "body": "키 보존 제약이 없어도 MERGE를 쓸 수 있다고 하셨는데, 그러면 USING 쪽 소스에 같은 cust_id가 두 건 있으면 어떻게 될까요?\n\n<!-- ai-review -->",
+          "at": "2026-12-14T04:22:19+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": "주문상품_x1 : 주문일자 + 상품코드 + 주문수량 + 주문금액",
+          "body": "인덱스에 주문수량, 주문금액까지 넣은 이유는 무엇일까요? 이 인덱스로 실행하면 실행계획에서 테이블 액세스 단계가 어떻게 바뀌는지 3장 내용과 연결해 보세요.\n\n<!-- ai-review -->",
+          "at": "2026-12-14T04:22:19+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "review",
+          "decision": "APPROVED",
+          "quote": null,
+          "body": "",
+          "at": "2026-12-14T05:00:47+00:00"
+        }
+      ]
     },
     {
       "week": 7,
       "title": "6장",
       "slug": "member2",
       "nickname": "chan0e",
-      "state": "review",
+      "state": "merged",
       "pr": 26,
       "url": "https://github.com/sqlp-study-2026/sqlp-archive/pull/26",
-      "merged_at": null,
-      "reviews": []
+      "merged_at": "2026-12-17T02:06:41+00:00",
+      "reviews": [
+        {
+          "author": "chan0e",
+          "kind": "comment",
+          "decision": null,
+          "quote": null,
+          "body": "TODO라고 표시한 부분은 책 내용을 읽었으나, 정리를 할 시간을 가지지 못했습니다.\r\n정리해서 포스팅 후에 다음 진도 나가겠습니다.",
+          "at": "2026-12-13T23:34:38+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": "4. LGWR 프로세스가 Redo 로그버퍼 내용을 로그파일에 일괄저장 (Write Ahead Logging)",
+          "body": "Redo를 먼저 쓰고 데이터 블록은 나중에 써도 되는 이유가 뭘까요? 커밋 전에 DBWR이 더티 블록을 먼저 내려쓰는 일이 생길 수 있는지도 같이 생각해 보시고, 위에 정리한 Fast Commit(L44)과 연결해 보세요.\n\n<!-- ai-review -->",
+          "at": "2026-12-14T04:22:27+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": "PL/SQL로 작성함 사용자 정의 함수/프로시저/트리거에 내장된 SQL을 실행할 때는 **Recursive Call** 이고,",
+          "body": "위 Parse Call(L117)에서 하드파싱을 할 때 옵티마이저가 데이터 딕셔너리를 조회합니다. 이 조회는 User Call과 Recursive Call 중 어느 쪽일까요?\n\n<!-- ai-review -->",
+          "at": "2026-12-14T04:22:27+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": "Array Processing과 Fetch Size 조정을 통해 네트워크 왕복 횟수를 줄일 수 있다.",
+          "body": "같은 대량 INSERT를 Java 루프, PL/SQL 루프, INSERT ... SELECT 한 문장으로 처리하면 Call 종류와 횟수가 어떻게 달라질까요? 책의 예제 수행 시간을 비교해 보시면 좋습니다.\n\n<!-- ai-review -->",
+          "at": "2026-12-14T04:22:27+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "inline",
+          "decision": null,
+          "quote": "PK,FK 제약은 실제 데이터를 조회해 봐야 하기 때문에 성능에 더 큰 영향을 미친다.",
+          "body": "PK 제약을 검사할 때 '실제 데이터 조회'는 어떤 구조를 통해 일어날까요? 아래 TODO인 '인덱스 및 제약 해제를 통한 대량 DML 튜닝'과도 이어지는 부분입니다.\n\n<!-- ai-review -->",
+          "at": "2026-12-14T04:22:28+00:00"
+        },
+        {
+          "author": "멘토",
+          "kind": "review",
+          "decision": "APPROVED",
+          "quote": null,
+          "body": "",
+          "at": "2026-12-14T04:58:07+00:00"
+        }
+      ]
     },
     {
       "week": 7,
