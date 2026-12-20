@@ -48,5 +48,65 @@ DeadLock
 
 
 ## 트랜잭션 동시성 제어
+동시성 제어는 비관적/낙관적으로 나뉘어진다.
 
+### 비관적 동시성 제어
+데이터를 조회하는 시점에 Lock을 획득하여 다른 트랜잭션의 변경을 방지한다.
 
+```sql
+-- 조회하면서 해당 행에 Lock 획득
+SELECT sal
+  FROM emp
+ WHERE empno = 100
+   FOR UPDATE; 
+
+/*
+* FOR UPDATE만 사용하게 되면 Lock을 기다리는 시간 때문에 동시성이 떨어질 수 있다.
+* 
+* # for update Lock 설정
+* - for update nowait : Lock을 바로 얻지 못하면 오류 반환 
+* - for update wait 3 : 최대 3초 대기 후에도 Lock을 얻지 못하면 오류 반환
+* - for update of table_name.column : 해당 테이블에만 로우 Lock을 검
+*/
+
+-- 업무 로직 수행 후 변경
+UPDATE emp
+   SET sal = 3000
+ WHERE empno = 100;
+
+COMMIT;  -- Lock 해제
+```
+
+### 낙관적 동시성 제어
+조회 시에는 Lock을 획득하지 않고, 데이터를 변경할 때 기존 값이나 버전 정보를 비교하여 충돌 여부를 확인한다.
+
+```sql
+-- 최초 조회 결과: sal = 2500, version = 1
+SELECT sal, version
+  FROM emp
+ WHERE empno = 100;
+
+-- 최초 조회한 버전이 그대로일 때만 변경
+UPDATE emp
+   SET sal = 3000,
+       version = version + 1
+ WHERE empno = 100
+   AND version = :old_version;
+```
+
+DML문 하나로만 다른 트랜잭션의 변경 여부를 확인할 수도 있다.
+
+```sql
+-- 버전 컬럼을 비교로 한 예시
+UPDATE emp
+   SET sal = 3000,
+       version = version + 1
+ WHERE empno = 100
+   AND version = :old_version;
+
+-- 데이터 값을 비교로 한 예시
+UPDATE emp
+   SET sal = 3000
+ WHERE empno = 100
+   AND sal = :old_sal;
+```
